@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace RubiksCube
 {
@@ -16,9 +17,33 @@ namespace RubiksCube
     /// </summary>
     public partial class MainWindow : Window
     {
+        DispatcherTimer _timer = new DispatcherTimer();
+        private Brush[] _cubeColors = { Brushes.Blue, Brushes.Green, Brushes.Yellow, Brushes.Red, Brushes.White, Brushes.Orange };
+
         public MainWindow()
         {
             InitializeComponent();
+
+            _timer.Interval = TimeSpan.FromSeconds(2);
+            _timer.Tick += Timer_Tick;
+            _timer.Start();
+        }
+
+        private void Timer_Tick (object sender, EventArgs e)
+        {
+            foreach (Label childLabel in rubriksGrid.Children)                               
+            {
+                int index = Array.IndexOf(_cubeColors, childLabel.Background);
+
+                if (index == (_cubeColors.Length -1))
+                {
+                    childLabel.Background = _cubeColors[0];
+                }
+                else
+                {
+                    childLabel.Background = _cubeColors[index+1];
+                }
+            }
         }
     }
 }
